@@ -1,0 +1,11 @@
+Run bash tests/run.sh with JDK 17 to reproduce the Java checks.
+The Android instrumentation suite is in app/src/androidTest.
+
+The uploaded v1 Java test output is reproduced below.
+Bow expected -0.04, estimated -0.04
+Bow expected 0.0, estimated 0.0
+Bow expected 0.035, estimated 0.035
+Core tests passed
+Pages:           2
+Page size:       595 x 842 pts (A4)
+PDF version:     1.4

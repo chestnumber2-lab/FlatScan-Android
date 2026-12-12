@@ -1,0 +1,49 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="280dp" android:height="196dp"
+    android:viewportWidth="280" android:viewportHeight="196">
+    <!-- Mint backdrop and loose paper -->
+    <path android:fillColor="#DFF2EC"
+        android:pathData="M27,102C29,51 98,24 167,26C231,28 266,68 255,112C244,158 180,178 117,171C56,164 25,139 27,102Z" />
+    <path android:fillColor="#B7E6D9"
+        android:pathData="M53,162C53,156 91,152 140,152C189,152 227,156 227,162C227,168 189,172 140,172C91,172 53,168 53,162Z" />
+    <group android:pivotX="140" android:pivotY="98" android:rotation="10">
+        <path android:fillColor="#79CBB9" android:pathData="M98,34H186Q192,34 192,40V164Q192,170 186,170H98Q92,170 92,164V40Q92,34 98,34Z" />
+        <path android:fillColor="#B9F0DF" android:pathData="M98,31H186Q192,31 192,37V161Q192,167 186,167H98Q92,167 92,161V37Q92,31 98,31Z" />
+    </group>
+    <!-- The scan -->
+    <group android:pivotX="140" android:pivotY="98" android:rotation="-7">
+        <path android:fillColor="#2004413C"
+            android:pathData="M96,30H166L192,56V164Q192,170 186,170H96Q90,170 90,164V36Q90,30 96,30Z" />
+        <path android:fillColor="#FFFFFF" android:strokeColor="#80BFB1" android:strokeWidth="1.5" android:strokeLineJoin="round"
+            android:pathData="M95,26H165L191,52V160Q191,166 185,166H95Q89,166 89,160V32Q89,26 95,26Z" />
+        <path android:fillColor="#D4F4E9" android:strokeColor="#80BFB1" android:strokeWidth="1.5" android:strokeLineJoin="round"
+            android:pathData="M165,26V46Q165,52 171,52H191Z" />
+        <path android:strokeColor="#0C675F" android:strokeWidth="6" android:strokeLineCap="round"
+            android:pathData="M106,46H139" />
+        <path android:strokeColor="#64B7A6" android:strokeWidth="3" android:strokeLineCap="round"
+            android:pathData="M105,56H124" />
+        <path android:strokeColor="#A3BDBB" android:strokeWidth="3.5" android:strokeLineCap="round"
+            android:pathData="M105,73H175M105,82H175M105,91H149M105,108H175M105,117H175M105,126H140" />
+        <path android:strokeColor="#329E90" android:strokeWidth="2" android:strokeLineJoin="round" android:strokeLineCap="round"
+            android:pathData="M105,148C113,147 125,131 118,136C110,141 113,154 124,143Q124,150 131,146L140,146" />
+        <path android:fillColor="#B0F0DA"
+            android:pathData="M177,142A11,11 0,1 1,155 142A11,11 0,1 1,177 142Z" />
+        <path android:strokeColor="#006B5D" android:strokeLineCap="round" android:strokeLineJoin="round" android:strokeWidth="2.6"
+            android:pathData="M161,142L165,146L171,138" />
+    </group>
+    <!-- Scan brackets and light -->
+    <path android:strokeColor="#00665C" android:strokeWidth="4.2" android:strokeLineCap="round"
+        android:pathData="M68,53V39Q68,31 76,31H91M189,31H204Q212,31 212,39V53M212,143V157Q212,165 204,165H189M91,165H76Q68,165 68,157V143" />
+    <path android:fillColor="#1615D7A4" android:pathData="M68,69H212V101H68Z" />
+    <path android:fillColor="#2815D7A4" android:pathData="M68,83H212V101H68Z" />
+    <path android:fillColor="#4315D7A4" android:pathData="M68,94H212V101H68Z" />
+    <path android:strokeColor="#008372" android:strokeWidth="5" android:strokeLineCap="round" android:pathData="M61,101H219" />
+    <path android:strokeColor="#48F2C1" android:strokeWidth="2" android:strokeLineCap="round" android:pathData="M62,100.5H218" />
+    <!-- Highlights -->
+    <path android:fillColor="#18AC8F"
+        android:pathData="M42,41Q43,52 53,53Q43,54 42,65Q41,54 31,53Q41,52 42,41ZM238,114Q239,124 248,125Q239,126 238,136Q237,126 228,125Q237,124 238,114Z" />
+    <path android:fillColor="#68C9AD"
+        android:pathData="M232,38Q233,45 239,46Q233,47 232,54Q231,47 225,46Q231,45 232,38ZM45,125Q46,132 52,133Q46,134 45,141Q44,134 38,133Q44,132 45,125Z" />
+    <path android:strokeColor="#48AF98" android:strokeWidth="4.5" android:strokeLineCap="round"
+        android:pathData="M26,84h0.1M57,27h0.1M251,78h0.1M220,178h0.1M76,182h0.1" />
+</vector>
