@@ -30,14 +30,14 @@ Use JDK 17, Android SDK Platform 35, Build Tools 34.0.0, Gradle 8.9, and Android
 
 ```sh
 bash tests/run.sh
-gradle :app:assembleDebug :app:assembleDebugAndroidTest
+gradle :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug
 # With an emulator or phone connected
 gradle :app:connectedDebugAndroidTest
 ```
 
 The app is written to `app/build/outputs/apk/debug/app-debug.apk`. On Windows the included `build-apk.bat` can download and checksum Gradle using the installed JDK and SDK. Use `build-apk.bat -Offline` after caching dependencies.
 
-The [workflow](.github/workflows/android.yml) runs on pushes to main and manual dispatch. It runs the Java tests, builds the app, checks its signature and permissions, confirms the ARM64 OpenCV library is packaged, and uploads the APK and checksum. The device suite separately exercises native detection, perspective, local flattening, illumination correction, persistent page order, image codecs, and PDF rendering.
+The [workflow](.github/workflows/android.yml) runs on pushes to main and manual dispatch. It runs the Java tests and Android lint, builds the app, checks its signature and permissions, confirms the ARM64 OpenCV library is packaged, and uploads the APK and checksum. The device suite separately exercises native detection, perspective, local flattening, illumination correction, persistent page order, image codecs, and PDF rendering.
 
 ## Implementation
 

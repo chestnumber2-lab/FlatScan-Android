@@ -299,7 +299,7 @@ public final class MainActivity extends Activity {
         title.setGravity(Gravity.CENTER_VERTICAL);
         bar.addView(title, slot(54, 10));
         TextView offline = text("On device", 12, TEAL);
-        offline.setTypeface(Typeface.create("sans-serif-medium", 0));
+        offline.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
         offline.setBackground(round(PALE, 20));
         offline.setPadding(dp(11), dp(7), dp(11), dp(7));
         icon(offline, R.drawable.ic_lock, 15);
@@ -353,7 +353,7 @@ public final class MainActivity extends Activity {
             count.setTypeface(null, Typeface.BOLD);
             count.setGravity(Gravity.CENTER_VERTICAL);
             heading.addView(count, slot(48, 0));
-            heading.addView(button("Clear all", 0, Color.TRANSPARENT, this::clear));
+            heading.addView(button("Clear all", R.drawable.ic_delete, Color.TRANSPARENT, this::clear));
             ListView list = new ListView(this);
             list.setDivider(new ColorDrawable(BG));
             list.setDividerHeight(dp(10));
@@ -776,7 +776,7 @@ public final class MainActivity extends Activity {
                     queuePreview();
                 });
         shadows = new Switch(this);
-        shadows.setText("Remove shadows");
+        shadows.setText(R.string.remove_shadows);
         shadows.setTextSize(15);
         shadows.setTextColor(INK);
         shadows.setPadding(dp(8), 0, dp(8), 0);

@@ -1,11 +1,24 @@
-Run bash tests/run.sh with JDK 17 to reproduce the Java checks.
-The Android instrumentation suite is in app/src/androidTest.
+FlatScan 1.0.0 verification
 
-The uploaded v1 Java test output is reproduced below.
-Bow expected -0.04, estimated -0.04
-Bow expected 0.0, estimated 0.0
-Bow expected 0.035, estimated 0.035
-Core tests passed
-Pages:           2
-Page size:       595 x 842 pts (A4)
-PDF version:     1.4
+JDK 17   bash tests/run.sh
+  Passed corner ordering, invalid crop rejection, output dimensions,
+  monotonic global curves and local mesh, and blank-page fallback.
+  Synthetic text bow expected / estimated
+  -0.040 / -0.040
+   0.000 /  0.000
+   0.035 /  0.035
+  Poppler read and rendered both A4 pages (portrait and landscape).
+
+Android 9 (API 28), x86 emulator, airplane mode
+  4 instrumentation tests passed
+  - Skewed document detection and perspective rectification
+  - Local adjustment of a selected region of the page
+  - Uneven light correction with ink preservation
+  - Private page persistence and ordering, PNG/JPEG decoding,
+    two-page PDF rendering with correct order and orientation
+
+Reproduce on a connected emulator or device with
+  gradle :app:connectedDebugAndroidTest
+
+These checks use synthetic images. Physical camera behavior, document
+quality in real lighting and performance on other devices can vary.
