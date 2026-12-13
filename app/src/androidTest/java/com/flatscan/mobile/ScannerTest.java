@@ -121,18 +121,32 @@ public class ScannerTest {
         assertTrue(Color.red(clean.getPixel(60, 160)) < 40);
     }
 
+    // Redirect the whole store, including its atomic index, away from real scans.
+    private static Context isolatedStore() throws java.io.IOException {
+        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        File temp = Files.createTempDirectory(app.getCacheDir().toPath(), "exports").toFile();
+        return new ContextWrapper(app) {
+            @Override
+            public File getFilesDir() {
+                return temp;
+            }
+        };
+    }
+
+    private Bitmap exportImage(File page, boolean png) throws Exception {
+        ByteArrayOutputStream out = new ByteArrayOutputStream();
+        Exporter.image(page, out, png);
+        byte[] data = out.toByteArray();
+        BitmapFactory.Options info = new BitmapFactory.Options();
+        Bitmap image = track(BitmapFactory.decodeByteArray(data, 0, data.length, info));
+        assertEquals(png ? "image/png" : "image/jpeg", info.outMimeType);
+        return image;
+    }
+
     @Test
     public void exportsDecodableImagesAndAnOrderedTwoPagePdf() throws Exception {
-        Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        // Redirect the whole store, including its atomic index, away from real scans.
-        File temp = Files.createTempDirectory(app.getCacheDir().toPath(), "exports").toFile();
-        Context isolated =
-                new ContextWrapper(app) {
-                    @Override
-                    public File getFilesDir() {
-                        return temp;
-                    }
-                };
+        Context isolated = isolatedStore();
+        File temp = isolated.getFilesDir();
         try {
             PageStore store = new PageStore(isolated);
             store.add(sheet(120, 180, Color.BLUE));
@@ -142,12 +156,7 @@ public class ScannerTest {
             List<String> ids = reopened.list();
             assertEquals(2, ids.size());
             for (boolean png : new boolean[] {true, false}) {
-                ByteArrayOutputStream out = new ByteArrayOutputStream();
-                Exporter.image(reopened.file(ids.get(0)), out, png);
-                byte[] data = out.toByteArray();
-                BitmapFactory.Options info = new BitmapFactory.Options();
-                Bitmap image = track(BitmapFactory.decodeByteArray(data, 0, data.length, info));
-                assertEquals(png ? "image/png" : "image/jpeg", info.outMimeType);
+                Bitmap image = exportImage(reopened.file(ids.get(0)), png);
                 assertEquals(180, image.getWidth());
                 assertTrue(Color.red(image.getPixel(90, 60)) > 230);
             }
@@ -174,6 +183,91 @@ public class ScannerTest {
                     }
                 }
             }
+        } finally {
+            deleteTestFiles(temp);
+        }
+    }
+
+    // The black mark starts at top left. A clockwise turn puts it at top right.
+    private static void assertClockwiseMarker(Bitmap image) {
+        int w = image.getWidth(), h = image.getHeight();
+        assertTrue("Expected portrait output", h > w);
+        assertTrue(Color.red(image.getPixel(4 * w / 5, h / 6)) < 30);
+        assertTrue(Color.red(image.getPixel(w / 5, h / 6)) > 225);
+        assertTrue(Color.red(image.getPixel(w / 5, 5 * h / 6)) > 225);
+    }
+
+    private static int[] pixels(Bitmap image) {
+        int w = image.getWidth(), h = image.getHeight();
+        int[] colors = new int[w * h];
+        image.getPixels(colors, 0, w, 0, 0, w, h);
+        return colors;
+    }
+
+    @Test
+    public void rotatingSecondSavedPagePersistsAcrossThumbnailsAndExports() throws Exception {
+        Context isolated = isolatedStore();
+        File temp = isolated.getFilesDir();
+        try {
+            PageStore store = new PageStore(isolated);
+            Bitmap landscape = sheet(480, 320, Color.WHITE);
+            new Canvas(landscape).drawRect(32, 24, 128, 96, new Paint());
+            Bitmap[] originals = {
+                sheet(120, 180, Color.RED),
+                landscape,
+                sheet(120, 180, Color.GREEN),
+                sheet(120, 180, Color.BLUE),
+                sheet(120, 180, Color.YELLOW)
+            };
+            for (Bitmap original : originals) store.add(original);
+            List<String> ids = store.list();
+            assertEquals(5, ids.size());
+            String id = ids.get(1);
+            Bitmap rotated = track(store.rotateClockwise(id));
+            assertEquals(320, rotated.getWidth());
+            assertEquals(480, rotated.getHeight());
+            assertClockwiseMarker(rotated);
+
+            PageStore reopened = new PageStore(isolated);
+            assertEquals(ids, reopened.list());
+            for (int i = 0; i < ids.size(); i++) {
+                Bitmap saved = track(BitmapFactory.decodeFile(reopened.file(ids.get(i)).getPath()));
+                Bitmap expected = i == 1 ? rotated : originals[i];
+                assertEquals(expected.getWidth(), saved.getWidth());
+                assertEquals(expected.getHeight(), saved.getHeight());
+                assertArrayEquals("Page " + (i + 1), pixels(expected), pixels(saved));
+            }
+            assertClockwiseMarker(track(reopened.thumbnail(id)));
+            for (boolean png : new boolean[] {true, false}) {
+                Bitmap exported = exportImage(reopened.file(id), png);
+                assertEquals(320, exported.getWidth());
+                assertEquals(480, exported.getHeight());
+                assertClockwiseMarker(exported);
+            }
+
+            File document = new File(temp, "rotated.pdf");
+            try (FileOutputStream out = new FileOutputStream(document)) {
+                Exporter.pdf(reopened, reopened.list(), out);
+            }
+            try (ParcelFileDescriptor file =
+                            ParcelFileDescriptor.open(
+                                    document, ParcelFileDescriptor.MODE_READ_ONLY);
+                    PdfRenderer pdf = new PdfRenderer(file);
+                    PdfRenderer.Page second = pdf.openPage(1)) {
+                assertEquals(5, pdf.getPageCount());
+                assertTrue(second.getHeight() > second.getWidth());
+                Bitmap output = sheet(second.getWidth(), second.getHeight(), Color.WHITE);
+                second.render(output, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
+                assertClockwiseMarker(output);
+            }
+
+            for (int turn = 0; turn < 3; turn++) track(reopened.rotateClockwise(id));
+            PageStore restored = new PageStore(isolated);
+            assertEquals(ids, restored.list());
+            Bitmap original = track(BitmapFactory.decodeFile(restored.file(id).getPath()));
+            assertEquals(480, original.getWidth());
+            assertEquals(320, original.getHeight());
+            assertArrayEquals("Four turns must be lossless", pixels(landscape), pixels(original));
         } finally {
             deleteTestFiles(temp);
         }

@@ -309,7 +309,7 @@ public final class MainActivity extends Activity {
             root.addView(
                     text(
                             "Couldn’t open your document. Check available storage and reopen"
-                                + " FlatScan.",
+                                    + " FlatScan.",
                             16,
                             INK));
             return;
@@ -333,8 +333,8 @@ public final class MainActivity extends Activity {
             TextView caption =
                     text(
                             "Take a photo or choose an image.\n"
-                                + "FlatScan finds the edges and straightens\n"
-                                + "the page, even when you’re offline.",
+                                    + "FlatScan finds the edges and straightens\n"
+                                    + "the page, even when you’re offline.",
                             15,
                             MUTED);
             caption.setGravity(Gravity.CENTER);
@@ -353,7 +353,8 @@ public final class MainActivity extends Activity {
             count.setTypeface(null, Typeface.BOLD);
             count.setGravity(Gravity.CENTER_VERTICAL);
             heading.addView(count, slot(48, 0));
-            heading.addView(button("Clear all", R.drawable.ic_delete, Color.TRANSPARENT, this::clear));
+            heading.addView(
+                    button("Clear all", R.drawable.ic_delete, Color.TRANSPARENT, this::clear));
             ListView list = new ListView(this);
             list.setDivider(new ColorDrawable(BG));
             list.setDividerHeight(dp(10));
@@ -410,10 +411,26 @@ public final class MainActivity extends Activity {
                                     if (thumb.isAttachedToWindow()) thumb.setImageBitmap(bitmap);
                                 });
                     });
+            LinearLayout details = column();
             TextView info = text("Page " + (i + 1), 16, INK);
             info.setTypeface(null, Typeface.BOLD);
             info.setGravity(Gravity.CENTER_VERTICAL);
-            item.addView(info, slot(60, 12));
+            details.addView(info, fill(38));
+            TextView rotate =
+                    button(
+                            getString(R.string.rotate),
+                            R.drawable.ic_rotate,
+                            PALE,
+                            () ->
+                                    rotatePage(
+                                            id,
+                                            bitmap -> {
+                                                bitmap.recycle();
+                                                notifyDataSetChanged();
+                                            }));
+            rotate.setContentDescription(getString(R.string.rotate_description, i + 1));
+            details.addView(rotate, new LinearLayout.LayoutParams(WRAP_CONTENT, dp(48)));
+            item.addView(details, slot(86, 12));
             item.setOnClickListener(
                     v -> {
                         if (!busy) showPage(id, i);
@@ -500,6 +517,10 @@ public final class MainActivity extends Activity {
                 .show();
     }
 
+    private void rotatePage(String id, Consumer<Bitmap> onRotated) {
+        work(getString(R.string.rotating), () -> store.rotateClockwise(id), onRotated);
+    }
+
     private void showPage(String id, int i) {
         work(
                 "Loading page…",
@@ -517,6 +538,14 @@ public final class MainActivity extends Activity {
                     image.setScaleType(ImageView.ScaleType.FIT_CENTER);
                     root.addView(image, flex());
                     space(14);
+                    root.addView(
+                            button(
+                                    getString(R.string.rotate_clockwise),
+                                    R.drawable.ic_rotate,
+                                    PALE,
+                                    () -> rotatePage(id, image::setImageBitmap)),
+                            fill(50));
+                    space(10);
                     LinearLayout actions = row(root);
                     actions.addView(
                             button("Save JPEG", 0, TEAL, () -> startImageExport(id, false)),
@@ -658,7 +687,7 @@ public final class MainActivity extends Activity {
                                             else
                                                 message(
                                                         "No reliable page found. Adjust the corners"
-                                                            + " manually.");
+                                                                + " manually.");
                                         })),
                 slot(48, 0));
         tools.addView(
@@ -811,7 +840,7 @@ public final class MainActivity extends Activity {
         TextView hint =
                 text(
                         "Drag a dot up or down to straighten uneven lines. Switch tabs to hide the"
-                            + " grid.",
+                                + " grid.",
                         14,
                         MUTED);
         hint.setGravity(Gravity.CENTER);

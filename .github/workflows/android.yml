@@ -30,28 +30,40 @@ jobs:
       - name: Test geometry, flattening and PDF generation
         run: bash tests/run.sh
       - name: Compile and package debug APK
-        run: gradle :app:assembleDebug :app:assembleDebugAndroidTest :app:lintDebug --no-daemon --stacktrace
+        run: gradle :app:assembleDebug :app:assembleAlongside :app:assembleDebugAndroidTest :app:lintDebug --no-daemon --stacktrace
       - name: Verify signature, packaged OpenCV and offline permissions
         shell: bash
         run: |
           set -euo pipefail
           tools="$ANDROID_HOME/build-tools/34.0.0"
-          mkdir dist
-          cp app/build/outputs/apk/debug/app-debug.apk dist/FlatScan-debug.apk
-          cd dist
-          apk=FlatScan-debug.apk
-          "$tools/apksigner" verify --verbose "$apk"
-          "$tools/aapt" dump permissions "$apk" | tee "$RUNNER_TEMP/permissions.txt"
-          if grep -Fq 'android.permission.INTERNET' "$RUNNER_TEMP/permissions.txt"; then
-            echo "Unexpected network permission" >&2
-            exit 1
-          fi
-          unzip -Z1 "$apk" > "$RUNNER_TEMP/entries.txt"
-          grep -Fx 'lib/arm64-v8a/libopencv_java4.so' "$RUNNER_TEMP/entries.txt"
-          sha256sum "$apk" | tee "$apk.sha256"
+          mkdir -p dist/debug dist/preview
+          cp app/build/outputs/apk/debug/app-debug.apk dist/debug/FlatScan-debug.apk
+          cp app/build/outputs/apk/alongside/app-alongside.apk dist/preview/FlatScan-Preview.apk
+          verify_apk() (
+            cd "$(dirname "$1")"
+            apk="$(basename "$1")"
+            "$tools/apksigner" verify --verbose "$apk"
+            "$tools/aapt" dump permissions "$apk" | tee "$RUNNER_TEMP/permissions.txt"
+            grep -Fx "package: $2" "$RUNNER_TEMP/permissions.txt"
+            if grep -Fq 'android.permission.INTERNET' "$RUNNER_TEMP/permissions.txt"; then
+              echo "Unexpected network permission" >&2
+              exit 1
+            fi
+            unzip -Z1 "$apk" > "$RUNNER_TEMP/entries.txt"
+            grep -Fx 'lib/arm64-v8a/libopencv_java4.so' "$RUNNER_TEMP/entries.txt"
+            sha256sum "$apk" | tee "$apk.sha256"
+          )
+          verify_apk dist/debug/FlatScan-debug.apk com.flatscan.mobile
+          verify_apk dist/preview/FlatScan-Preview.apk com.flatscan.mobile.preview
       - uses: actions/upload-artifact@v4
         with:
           name: FlatScan-debug-APK
-          path: dist/
+          path: dist/debug/
+          if-no-files-found: error
+          compression-level: 0
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FlatScan-Preview-APK
+          path: dist/preview/
           if-no-files-found: error
           compression-level: 0

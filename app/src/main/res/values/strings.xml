@@ -1,4 +1,8 @@
 <resources>
     <string name="app_name">FlatScan</string>
     <string name="remove_shadows">Remove shadows</string>
+    <string name="rotate">Rotate</string>
+    <string name="rotate_clockwise">Rotate 90° clockwise</string>
+    <string name="rotate_description">Rotate page %1$d 90° clockwise</string>
+    <string name="rotating">Rotating page…</string>
 </resources>

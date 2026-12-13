@@ -8,6 +8,8 @@ import org.json.*;
 
 import java.io.*;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.StandardCopyOption;
 import java.util.*;
 
 /** Local, persistent ordered working document. Images are losslessly stored as PNG. */
@@ -74,6 +76,49 @@ public final class PageStore {
         } catch (IOException e) {
             f.delete();
             throw e;
+        }
+    }
+
+    /** Rotate one saved scan in place. The caller owns the returned preview bitmap. */
+    public synchronized Bitmap rotateClockwise(String id) throws IOException {
+        if (!ids.contains(id)) throw new IOException("Page no longer exists");
+        File target = file(id);
+        Bitmap source = BitmapFactory.decodeFile(target.getPath());
+        if (source == null) throw new IOException("Could not open the saved page");
+        Bitmap rotated;
+        try {
+            Matrix turn = new Matrix();
+            turn.setRotate(90);
+            rotated =
+                    Bitmap.createBitmap(
+                            source, 0, 0, source.getWidth(), source.getHeight(), turn, false);
+        } finally {
+            source.recycle();
+        }
+
+        // Keep the original readable until a complete PNG is ready in the same directory.
+        // The file name and page index never change, even if writing runs out of space.
+        File pending = null;
+        boolean saved = false;
+        try {
+            pending = File.createTempFile("rotate-", ".tmp", dir);
+            try (FileOutputStream out = new FileOutputStream(pending)) {
+                if (!rotated.compress(Bitmap.CompressFormat.PNG, 100, out))
+                    throw new IOException("Could not save the rotated page");
+                out.getFD().sync();
+            }
+            Files.move(
+                    pending.toPath(),
+                    target.toPath(),
+                    StandardCopyOption.ATOMIC_MOVE,
+                    StandardCopyOption.REPLACE_EXISTING);
+            saved = true;
+            return rotated;
+        } finally {
+            if (!saved) {
+                rotated.recycle();
+                if (pending != null) pending.delete();
+            }
         }
     }
 
